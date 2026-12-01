@@ -33,38 +33,31 @@ function createFighterMesh(char) {
   const mEye = mat("#0b1220");
   const mIris = mat(char.aura, { emissive: C(char.aura), emissiveIntensity: 0.45 });
 
-  // Hips
   const hips = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.2, 0.3), mAcc);
   hips.position.y = 0.88; root.add(hips);
 
-  // Torso + chest
   const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.58, 0.32), mBody);
   torso.position.y = 1.28; torso.castShadow = true; root.add(torso); parts.torso = torso;
 
   const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 0.36), mBody);
   chest.position.y = 1.52; root.add(chest);
 
-  // Collar
   const collar = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.09, 0.38), mWhite);
   collar.position.y = 1.68; root.add(collar);
 
-  // Belt
   const belt = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.11, 0.34), mBelt);
   belt.position.y = 0.98; root.add(belt);
   const knot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, 0.1), mBelt);
   knot.position.set(0, 0.95, 0.2); root.add(knot);
 
-  // Abs
   const abs = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.03), mAcc);
   abs.position.set(0, 1.18, 0.17); root.add(abs);
 
-  // Shoulders
   [-0.4, 0.4].forEach(sx => {
     const pad = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.24), mAcc);
     pad.position.set(sx, 1.58, 0); root.add(pad);
   });
 
-  // HEAD — facing +Z (camera)
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.42), mSkin);
   head.position.y = 1.95; head.castShadow = true; root.add(head); parts.head = head;
 
@@ -73,12 +66,9 @@ function createFighterMesh(char) {
     ear.position.set(ex, 1.95, 0); root.add(ear);
   });
 
-  // Face features toward camera (+Z)
-  // Brows
   const brow = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.04, 0.04), mHair);
   brow.position.set(0, 2.08, 0.2); root.add(brow); parts.brow = brow;
 
-  // Eyes
   [-0.11, 0.11].forEach(ex => {
     const white = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.05), mEye);
     white.position.set(ex, 1.97, 0.21); root.add(white);
@@ -88,11 +78,9 @@ function createFighterMesh(char) {
     shine.position.set(ex - 0.02, 2.0, 0.26); root.add(shine);
   });
 
-  // Mouth
   const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.03), mAcc);
   mouth.position.set(0, 1.82, 0.22); root.add(mouth); parts.mouth = mouth;
 
-  // SPIKY HAIR (front-facing silhouette)
   const hairG = new THREE.Group();
   hairG.position.y = 2.08;
   const spikes = char.gender === "F"
@@ -104,12 +92,10 @@ function createFighterMesh(char) {
   });
   const hairBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.44), mHair);
   hairBase.position.y = 0.05; hairG.add(hairBase);
-  // Front bangs toward camera
   const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 0.1), mHair);
   bangs.position.set(0, 0.02, 0.22); hairG.add(bangs);
   root.add(hairG); parts.hair = hairG;
 
-  // ARMS — built so punches go sideways in world but character faces cam
   function makeArm(side) {
     const g = new THREE.Group();
     const upper = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.44, 0.16), mBody);
@@ -118,10 +104,10 @@ function createFighterMesh(char) {
     lower.position.y = -0.55; g.add(lower);
     const fist = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.15, 0.17), mSkin);
     fist.position.y = -0.78; g.add(fist);
-    // energy fist glow (hidden)
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: C(char.aura), transparent: true, opacity: 0.5 }));
     glow.position.y = -0.78; glow.visible = false; g.add(glow);
     g.userData.glow = glow;
+    g.userData.baseX = side * 0.44;
     g.position.set(side * 0.44, 1.5, 0);
     return g;
   }
@@ -129,7 +115,6 @@ function createFighterMesh(char) {
   parts.armR = makeArm(1);
   root.add(parts.armL); root.add(parts.armR);
 
-  // LEGS
   function makeLeg(side) {
     const g = new THREE.Group();
     const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.44, 0.22), mAcc);
@@ -145,30 +130,16 @@ function createFighterMesh(char) {
   parts.legR = makeLeg(1);
   root.add(parts.legL); root.add(parts.legR);
 
-  // Aura
-  const aura = new THREE.Mesh(
-    new THREE.SphereGeometry(1.0, 18, 18),
-    new THREE.MeshBasicMaterial({ color: C(char.aura), transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide })
-  );
+  const aura = new THREE.Mesh(new THREE.SphereGeometry(1.0, 18, 18), new THREE.MeshBasicMaterial({ color: C(char.aura), transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
   aura.position.y = 1.2; aura.visible = false; root.add(aura); parts.aura = aura;
 
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(0.75, 0.05, 8, 28),
-    new THREE.MeshBasicMaterial({ color: C(char.aura), transparent: true, opacity: 0.4, depthWrite: false })
-  );
-  ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; ring.visible = false;
-  root.add(ring); parts.ring = ring;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 8, 28), new THREE.MeshBasicMaterial({ color: C(char.aura), transparent: true, opacity: 0.4, depthWrite: false }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; ring.visible = false; root.add(ring); parts.ring = ring;
 
-  // Always face camera by default (front)
   root.rotation.y = 0;
   return root;
 }
 
-/**
- * Animate in FRONT VIEW.
- * facing: 1 = attacks toward +X (right), -1 toward -X (left)
- * Character always looks at camera; limbs extend sideways.
- */
 function animateFighter(mesh, state, frame, facing) {
   if (!mesh?.userData?.parts) return;
   const p = mesh.userData.parts;
@@ -177,11 +148,13 @@ function animateFighter(mesh, state, frame, facing) {
   if (state === "fireball" || state === "super") pose = "special";
   if (state === "dp") pose = "uppercut";
 
-  // Face camera always
+  // SEMPRE de frente para a câmera
   mesh.rotation.y = 0;
   mesh.scale.set(1, 1, 1);
 
-  // reset limbs
+  // reset arms to base bind pose
+  p.armL.position.set(p.armL.userData.baseX, 1.5, 0);
+  p.armR.position.set(p.armR.userData.baseX, 1.5, 0);
   p.armL.rotation.set(0, 0, 0.12);
   p.armR.rotation.set(0, 0, -0.12);
   p.legL.rotation.set(0, 0, 0);
@@ -194,11 +167,9 @@ function animateFighter(mesh, state, frame, facing) {
   if (p.armR.userData.glow) p.armR.userData.glow.visible = false;
   if (p.armL.userData.glow) p.armL.userData.glow.visible = false;
 
-  // Which arm/leg is "lead" toward opponent
   const leadArm = facing >= 0 ? p.armR : p.armL;
   const backArm = facing >= 0 ? p.armL : p.armR;
   const leadLeg = facing >= 0 ? p.legR : p.legL;
-  const backLeg = facing >= 0 ? p.legL : p.legR;
   const sideSign = facing >= 0 ? 1 : -1;
 
   if (pose === "idle") {
@@ -214,45 +185,44 @@ function animateFighter(mesh, state, frame, facing) {
     p.armR.rotation.x = s * 0.45;
     mesh.position.y = Math.abs(s) * 0.04;
   } else if (pose === "punch" || pose === "lowPunch") {
-    // Punch toward side of opponent, still facing cam
-    leadArm.rotation.z = sideSign * -1.5;
-    leadArm.rotation.x = -0.4;
+    leadArm.rotation.z = sideSign * -1.55;
+    leadArm.rotation.x = -0.35;
     backArm.rotation.x = 0.35;
-    p.torso.rotation.y = sideSign * 0.2;
-    p.head.rotation.y = sideSign * 0.15;
+    p.torso.rotation.y = sideSign * 0.18;
+    p.head.rotation.y = sideSign * 0.2;
     if (leadArm.userData.glow) leadArm.userData.glow.visible = true;
   } else if (pose === "heavyPunch") {
-    leadArm.rotation.z = sideSign * -1.7;
-    leadArm.rotation.x = -0.6;
-    backArm.rotation.z = sideSign * 0.4;
-    p.torso.rotation.y = sideSign * 0.35;
+    leadArm.rotation.z = sideSign * -1.75;
+    leadArm.rotation.x = -0.55;
+    backArm.rotation.z = sideSign * 0.35;
+    p.torso.rotation.y = sideSign * 0.3;
     if (p.aura) p.aura.visible = true;
     if (leadArm.userData.glow) leadArm.userData.glow.visible = true;
   } else if (pose === "kick" || pose === "heavyKick") {
-    leadLeg.rotation.z = sideSign * -1.6;
-    leadLeg.rotation.x = -0.3;
-    backArm.rotation.z = sideSign * 0.5;
-    leadArm.rotation.z = sideSign * -0.4;
-    p.torso.rotation.z = sideSign * -0.12;
+    leadLeg.rotation.z = sideSign * -1.65;
+    leadLeg.rotation.x = -0.25;
+    backArm.rotation.z = sideSign * 0.45;
+    leadArm.rotation.z = sideSign * -0.35;
+    p.torso.rotation.z = sideSign * -0.1;
     if (pose === "heavyKick" && p.aura) p.aura.visible = true;
   } else if (pose === "sweep" || pose === "slide") {
-    leadLeg.rotation.z = sideSign * -1.2;
-    leadLeg.rotation.x = 0.3;
+    leadLeg.rotation.z = sideSign * -1.25;
+    leadLeg.rotation.x = 0.25;
     mesh.position.y = -0.3;
     p.torso.rotation.x = 0.2;
   } else if (pose === "uppercut") {
-    leadArm.rotation.x = -2.4;
-    leadArm.rotation.z = sideSign * -0.5;
+    leadArm.rotation.x = -2.45;
+    leadArm.rotation.z = sideSign * -0.45;
     p.torso.rotation.x = -0.2;
     if (p.aura) p.aura.visible = true;
     if (p.ring) p.ring.visible = true;
     if (leadArm.userData.glow) leadArm.userData.glow.visible = true;
   } else if (pose === "spinKick") {
-    leadLeg.rotation.z = sideSign * -1.5;
-    leadLeg.rotation.y = sideSign * 0.8;
-    p.armL.rotation.z = 0.9;
-    p.armR.rotation.z = -0.9;
-    p.torso.rotation.y = sideSign * 0.4;
+    leadLeg.rotation.z = sideSign * -1.55;
+    leadLeg.rotation.y = sideSign * 0.75;
+    p.armL.rotation.z = 0.85;
+    p.armR.rotation.z = -0.85;
+    p.torso.rotation.y = sideSign * 0.35;
   } else if (pose === "diveKick") {
     p.legL.rotation.x = -0.9;
     p.legR.rotation.x = -1.1;
@@ -260,13 +230,12 @@ function animateFighter(mesh, state, frame, facing) {
     p.armL.rotation.x = 0.7;
     p.armR.rotation.x = 0.7;
   } else if (pose === "special") {
-    // Hadoken charge — both hands forward toward camera + slightly to side
-    p.armL.rotation.x = -1.4;
-    p.armR.rotation.x = -1.4;
-    p.armL.rotation.z = 0.5;
-    p.armR.rotation.z = -0.5;
-    p.armL.position.z = 0.15;
-    p.armR.position.z = 0.15;
+    p.armL.rotation.x = -1.45;
+    p.armR.rotation.x = -1.45;
+    p.armL.rotation.z = 0.45;
+    p.armR.rotation.z = -0.45;
+    p.armL.position.z = 0.2;
+    p.armR.position.z = 0.2;
     if (p.aura) { p.aura.visible = true; p.aura.scale.setScalar(1.2 + Math.sin(t * 5) * 0.1); }
     if (p.ring) { p.ring.visible = true; p.ring.scale.setScalar(1 + Math.sin(t * 4) * 0.12); }
   } else if (pose === "crouch") {
@@ -298,12 +267,10 @@ function animateFighter(mesh, state, frame, facing) {
     p.armR.rotation.x = -1.2;
     p.armL.rotation.z = 0.7;
     p.armR.rotation.z = -0.7;
-    p.armL.position.z = 0.12;
-    p.armR.position.z = 0.12;
+    p.armL.position.z = 0.15;
+    p.armR.position.z = 0.15;
   }
 
-  // slight turn of head toward opponent so it feels directed
-  if (!["hit", "special"].includes(pose)) {
-    p.head.rotation.y += sideSign * 0.12;
-  }
+  // olhar um pouco para o lado do oponente
+  if (pose !== "hit") p.head.rotation.y += sideSign * 0.18;
 }
