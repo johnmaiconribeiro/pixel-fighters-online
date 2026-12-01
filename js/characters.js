@@ -1,5 +1,5 @@
 // =====================================================
-// PIXEL FIGHTERS - Highly Detailed Character Renderer
+// PIXEL FIGHTERS - Detailed Characters + Attack Animations
 // =====================================================
 
 const CHARACTERS = [
@@ -27,14 +27,14 @@ function drawCharacter(ctx, char, x, y, facing = 1, state = "idle", frame = 0, s
   const style = char.style || "brawler";
 
   const t = frame * 0.15;
-  const isCrouch = ["crouch","lowPunch","sweep","lowHeavy"].includes(state);
-  const isAttack = ["punch","heavyPunch","kick","heavyKick","lowPunch","sweep","lowHeavy"].includes(state);
+  const isCrouch = ["crouch","lowPunch","sweep","lowHeavy","slide"].includes(state);
+  const isAttack = ["punch","heavyPunch","kick","heavyKick","lowPunch","sweep","lowHeavy","uppercut","spinKick","diveKick","special","slide"].includes(state);
   const isHit   = state === "hit";
   const isBlock = state === "block" || state === "perfectBlock";
   const isDash  = state === "dash";
   const isJump  = state === "jump" || state === "fall";
 
-  // ===== SOMBRA =====
+  // Sombra
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.beginPath();
   const shadowW = isCrouch ? 30 : (isJump ? 14 : 26);
@@ -44,43 +44,60 @@ function drawCharacter(ctx, char, x, y, facing = 1, state = "idle", frame = 0, s
   let bob = 0;
   if (state === "idle") bob = Math.sin(t) * 1.4;
   if (state === "walk") bob = Math.sin(t * 2.3) * 2.8;
-  if (isJump) bob = 0;
 
   const crouchY = isCrouch ? 13 : 0;
 
-  // =====================================================
-  // PERNAS + CALÇADOS
-  // =====================================================
+  // ========== PERNAS ==========
   ctx.fillStyle = acc;
 
-  if (isCrouch) {
+  if (state === "uppercut") {
+    // pernas firmes, corpo inclinando
+    ctx.fillRect(-18, 30 + bob, 14, 34);
+    ctx.fillRect(2, 32 + bob, 14, 32);
+  } else if (state === "spinKick") {
+    // perna de apoio + perna girando alta
+    ctx.fillRect(-12, 34 + bob, 12, 30);
+    ctx.save();
+    ctx.translate(4, 20);
+    ctx.rotate(-0.9);
+    ctx.fillRect(0, 0, 50, 13);
+    ctx.fillStyle = "#1a1a2e";
+    ctx.fillRect(42, -4, 16, 20);
+    ctx.restore();
+  } else if (state === "diveKick") {
+    // corpo inclinado no ar, pernas juntas
+    ctx.fillRect(-10, 28 + bob, 12, 24);
+    ctx.fillRect(2, 30 + bob, 12, 22);
+  } else if (state === "slide") {
+    ctx.fillRect(-20, 48 + bob, 50, 14);
+    ctx.fillStyle = "#1a1a2e";
+    ctx.fillRect(28, 46 + bob, 16, 16);
+  } else if (state === "special") {
+    // pose de especial (varia por estilo visual depois)
+    ctx.fillRect(-16, 30 + bob, 13, 34);
+    ctx.fillRect(3, 28 + bob, 13, 36);
+  } else if (isCrouch) {
     ctx.fillRect(-17, 40 + bob, 15, 23);
     ctx.fillRect(2, 40 + bob, 15, 23);
-    // joelhos
     ctx.fillStyle = body;
     ctx.fillRect(-18, 37 + bob, 17, 9);
     ctx.fillRect(1, 37 + bob, 17, 9);
-    // botas
     ctx.fillStyle = "#1a1a2e";
     ctx.fillRect(-18, 58 + bob, 16, 7);
     ctx.fillRect(2, 58 + bob, 16, 7);
   } else if (state === "walk") {
     const legPhase = Math.sin(t * 2.5);
-    const leg1 = legPhase * 11;
-    const leg2 = -legPhase * 11;
     ctx.fillStyle = acc;
-    ctx.fillRect(-16, 33 + leg1 + bob, 14, 31 - Math.abs(leg1) * 0.35);
-    ctx.fillRect(2, 33 + leg2 + bob, 14, 31 - Math.abs(leg2) * 0.35);
-    // botas
+    ctx.fillRect(-16, 33 + legPhase*11 + bob, 14, 31 - Math.abs(legPhase)*4);
+    ctx.fillRect(2, 33 - legPhase*11 + bob, 14, 31 - Math.abs(legPhase)*4);
     ctx.fillStyle = "#1a1a2e";
-    ctx.fillRect(-17, 60 + leg1 * 0.5 + bob, 15, 6);
-    ctx.fillRect(2, 60 + leg2 * 0.5 + bob, 15, 6);
+    ctx.fillRect(-17, 60 + legPhase*5 + bob, 15, 6);
+    ctx.fillRect(2, 60 - legPhase*5 + bob, 15, 6);
   } else if (state === "kick" || state === "heavyKick") {
     ctx.fillStyle = acc;
     ctx.fillRect(-17, 33 + bob, 14, 31);
     const kickReach = state === "heavyKick" ? 56 : 44;
     ctx.fillRect(5, 27 + bob, kickReach, 14);
-    // pé / chuteira
     ctx.fillStyle = "#1a1a2e";
     ctx.fillRect(5 + kickReach - 13, 24 + bob, 17, 20);
     ctx.fillStyle = body;
@@ -106,302 +123,222 @@ function drawCharacter(ctx, char, x, y, facing = 1, state = "idle", frame = 0, s
     ctx.fillRect(-20, 58 + bob, 16, 6);
     ctx.fillRect(4, 58 + bob, 16, 6);
   } else {
-    // idle
     ctx.fillStyle = acc;
     ctx.fillRect(-16, 33 + bob, 14, 31);
     ctx.fillRect(2, 33 + bob, 14, 31);
-    // botas detalhadas
     ctx.fillStyle = "#1a1a2e";
     ctx.fillRect(-17, 60 + bob, 15, 6);
     ctx.fillRect(2, 60 + bob, 15, 6);
-    // sola
     ctx.fillStyle = "#0a0a12";
     ctx.fillRect(-17, 64 + bob, 15, 2);
     ctx.fillRect(2, 64 + bob, 15, 2);
   }
 
-  // =====================================================
-  // TORSO + ROUPA
-  // =====================================================
+  // ========== TORSO ==========
   const bodyH = isCrouch ? 25 : 35;
   const bodyY = crouchY + bob;
+  // inclinação em alguns ataques
+  let lean = 0;
+  if (state === "uppercut") lean = -6;
+  if (state === "diveKick") lean = 8;
+  if (state === "heavyPunch") lean = 4;
 
-  // base do torso
   ctx.fillStyle = acc;
-  ctx.fillRect(-18, bodyY, 36, bodyH);
-
+  ctx.fillRect(-18 + lean, bodyY, 36, bodyH);
   ctx.fillStyle = body;
-  ctx.fillRect(-16, bodyY + 2, 32, bodyH - 3);
+  ctx.fillRect(-16 + lean, bodyY + 2, 32, bodyH - 3);
 
-  // ===== DETALHES POR ESTILO =====
+  // estilo de roupa
   if (style === "sword" || style === "soldier") {
-    // cinto + fivela
-    ctx.fillStyle = "#1a1a2e";
-    ctx.fillRect(-16, bodyY + 22, 32, 5);
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillRect(-4, bodyY + 22, 8, 5);
-    // faixa no peito
-    ctx.fillStyle = acc;
-    ctx.fillRect(-16, bodyY + 6, 32, 4);
+    ctx.fillStyle = "#1a1a2e"; ctx.fillRect(-16+lean, bodyY+22, 32, 5);
+    ctx.fillStyle = "#fbbf24"; ctx.fillRect(-4+lean, bodyY+22, 8, 5);
+    ctx.fillStyle = acc; ctx.fillRect(-16+lean, bodyY+6, 32, 4);
   }
-
   if (style === "armor" || style === "heavy") {
-    // placas de armadura
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fillRect(-14, bodyY + 5, 28, 8);
-    ctx.fillRect(-12, bodyY + 15, 24, 6);
-    // parafusos
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(-10, bodyY + 7, 3, 3);
-    ctx.fillRect(7, bodyY + 7, 3, 3);
+    ctx.fillStyle = "#cbd5e1"; ctx.fillRect(-14+lean, bodyY+5, 28, 8); ctx.fillRect(-12+lean, bodyY+15, 24, 6);
+    ctx.fillStyle = "#64748b"; ctx.fillRect(-10+lean, bodyY+7, 3, 3); ctx.fillRect(7+lean, bodyY+7, 3, 3);
   }
-
   if (style === "assassin" || style === "ninja") {
-    // faixa / capa curta
-    ctx.fillStyle = "#0f0f1a";
-    ctx.fillRect(-18, bodyY, 8, bodyH);
-    ctx.fillRect(10, bodyY, 8, bodyH);
-    // símbolo
-    ctx.fillStyle = body;
-    ctx.fillRect(-4, bodyY + 10, 8, 8);
+    ctx.fillStyle = "#0f0f1a"; ctx.fillRect(-18+lean, bodyY, 8, bodyH); ctx.fillRect(10+lean, bodyY, 8, bodyH);
+    ctx.fillStyle = body; ctx.fillRect(-4+lean, bodyY+10, 8, 8);
   }
-
   if (style === "mage" || style === "cosmic") {
-    // runas / brilho no peito
-    ctx.fillStyle = "#fef08a";
-    ctx.globalAlpha = 0.7 + Math.sin(t * 2) * 0.3;
-    ctx.fillRect(-5, bodyY + 10, 10, 10);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = acc;
-    ctx.fillRect(-16, bodyY + 2, 32, 3);
+    ctx.fillStyle = "#fef08a"; ctx.globalAlpha = 0.7 + Math.sin(t*2)*0.3;
+    ctx.fillRect(-5+lean, bodyY+10, 10, 10); ctx.globalAlpha = 1;
+    ctx.fillStyle = acc; ctx.fillRect(-16+lean, bodyY+2, 32, 3);
   }
-
   if (style === "hunter" || style === "brawler") {
-    // cinta + detalhes
-    ctx.fillStyle = "#292524";
-    ctx.fillRect(-16, bodyY + 20, 32, 6);
-    ctx.fillStyle = "#a8a29e";
-    ctx.fillRect(-3, bodyY + 21, 6, 4);
+    ctx.fillStyle = "#292524"; ctx.fillRect(-16+lean, bodyY+20, 32, 6);
+    ctx.fillStyle = "#a8a29e"; ctx.fillRect(-3+lean, bodyY+21, 6, 4);
   }
-
-  // ombros reforçados
   ctx.fillStyle = acc;
-  ctx.fillRect(-18, bodyY, 8, 10);
-  ctx.fillRect(10, bodyY, 8, 10);
+  ctx.fillRect(-18+lean, bodyY, 8, 10);
+  ctx.fillRect(10+lean, bodyY, 8, 10);
 
-  // =====================================================
-  // CABEÇA
-  // =====================================================
+  // ========== CABEÇA ==========
   const headY = (isCrouch ? -5 : -17) + bob;
-
-  // pescoço
   ctx.fillStyle = skin;
-  ctx.fillRect(-6, headY + 16, 12, 7);
+  ctx.fillRect(-6+lean, headY+16, 12, 7);
+  ctx.fillRect(-14+lean, headY, 28, 21);
+  ctx.fillRect(-16+lean, headY+6, 3, 7);
+  ctx.fillRect(13+lean, headY+6, 3, 7);
 
-  // cabeça
-  ctx.fillRect(-14, headY, 28, 21);
-
-  // orelhas
-  ctx.fillRect(-16, headY + 6, 3, 7);
-  ctx.fillRect(13, headY + 6, 3, 7);
-
-  // =====================================================
-  // CABELO DETALHADO
-  // =====================================================
+  // cabelo
   ctx.fillStyle = hair;
-
   if (char.gender === "F") {
-    // volume superior
-    ctx.fillRect(-16, headY - 10, 32, 14);
-    // laterais longas
-    ctx.fillRect(-18, headY + 2, 7, 26);
-    ctx.fillRect(11, headY + 2, 7, 26);
-    // mechas extras
-    ctx.fillRect(-19, headY + 8, 4, 14);
-    ctx.fillRect(15, headY + 8, 4, 14);
-    // franja
-    ctx.fillRect(-13, headY - 2, 26, 7);
-    // brilho no cabelo
-    ctx.fillStyle = "rgba(255,255,255,0.15)";
-    ctx.fillRect(-10, headY - 8, 8, 4);
+    ctx.fillRect(-16+lean, headY-10, 32, 14);
+    ctx.fillRect(-18+lean, headY+2, 7, 26);
+    ctx.fillRect(11+lean, headY+2, 7, 26);
+    ctx.fillRect(-19+lean, headY+8, 4, 14);
+    ctx.fillRect(15+lean, headY+8, 4, 14);
+    ctx.fillRect(-13+lean, headY-2, 26, 7);
+    ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.fillRect(-10+lean, headY-8, 8, 4);
   } else {
-    // cabelo masculino estilizado
-    ctx.fillRect(-14, headY - 10, 28, 13);
-    ctx.fillRect(-16, headY - 5, 5, 10);
-    ctx.fillRect(11, headY - 5, 5, 10);
-    // topete / volume
-    if (style === "sword" || style === "soldier") {
-      ctx.fillStyle = hair;
-      ctx.fillRect(-6, headY - 14, 12, 6);
-    }
+    ctx.fillRect(-14+lean, headY-10, 28, 13);
+    ctx.fillRect(-16+lean, headY-5, 5, 10);
+    ctx.fillRect(11+lean, headY-5, 5, 10);
+    if (style === "sword" || style === "soldier") { ctx.fillStyle = hair; ctx.fillRect(-6+lean, headY-14, 12, 6); }
   }
 
-  // máscara / acessório de cabeça por estilo
   if (style === "ninja" || style === "assassin") {
-    ctx.fillStyle = "#0f0f1a";
-    ctx.fillRect(-14, headY + 4, 28, 8);
-    // fenda dos olhos
-    ctx.fillStyle = skin;
-    ctx.fillRect(-9, headY + 6, 7, 4);
-    ctx.fillRect(3, headY + 6, 7, 4);
+    ctx.fillStyle = "#0f0f1a"; ctx.fillRect(-14+lean, headY+4, 28, 8);
+    ctx.fillStyle = skin; ctx.fillRect(-9+lean, headY+6, 7, 4); ctx.fillRect(3+lean, headY+6, 7, 4);
   }
-
   if (style === "armor" || style === "heavy") {
-    // capacete parcial
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(-15, headY - 8, 30, 10);
-    ctx.fillRect(-16, headY, 4, 12);
-    ctx.fillRect(12, headY, 4, 12);
+    ctx.fillStyle = "#94a3b8"; ctx.fillRect(-15+lean, headY-8, 30, 10); ctx.fillRect(-16+lean, headY, 4, 12); ctx.fillRect(12+lean, headY, 4, 12);
   }
-
   if (style === "mage" || style === "cosmic") {
-    // diadema / tiara
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillRect(-12, headY - 4, 24, 4);
-    ctx.fillStyle = "#fef08a";
-    ctx.fillRect(-3, headY - 8, 6, 6);
+    ctx.fillStyle = "#fbbf24"; ctx.fillRect(-12+lean, headY-4, 24, 4);
+    ctx.fillStyle = "#fef08a"; ctx.fillRect(-3+lean, headY-8, 6, 6);
   }
 
-  // =====================================================
-  // ROSTO
-  // =====================================================
+  // rosto
   if (!(style === "ninja" || style === "assassin")) {
     if (isHit) {
-      ctx.fillStyle = "#111";
-      ctx.fillRect(-9, headY + 8, 7, 2);
-      ctx.fillRect(3, headY + 8, 7, 2);
-      // boca aberta
-      ctx.fillRect(-4, headY + 14, 8, 4);
-      // rubor
-      ctx.fillStyle = "rgba(255,100,100,0.35)";
-      ctx.fillRect(-12, headY + 12, 6, 4);
-      ctx.fillRect(7, headY + 12, 6, 4);
+      ctx.fillStyle = "#111"; ctx.fillRect(-9+lean, headY+8, 7, 2); ctx.fillRect(3+lean, headY+8, 7, 2);
+      ctx.fillRect(-4+lean, headY+14, 8, 4);
+      ctx.fillStyle = "rgba(255,100,100,0.35)"; ctx.fillRect(-12+lean, headY+12, 6, 4); ctx.fillRect(7+lean, headY+12, 6, 4);
     } else {
-      // olhos
-      ctx.fillStyle = "#111";
-      ctx.fillRect(-9, headY + 7, 6, 6);
-      ctx.fillRect(4, headY + 7, 6, 6);
-      // brilho dos olhos
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(-8, headY + 8, 2, 2);
-      ctx.fillRect(5, headY + 8, 2, 2);
-      // sobrancelhas
+      ctx.fillStyle = "#111"; ctx.fillRect(-9+lean, headY+7, 6, 6); ctx.fillRect(4+lean, headY+7, 6, 6);
+      ctx.fillStyle = "#fff"; ctx.fillRect(-8+lean, headY+8, 2, 2); ctx.fillRect(5+lean, headY+8, 2, 2);
       ctx.fillStyle = hair;
-      if (isAttack) {
-        ctx.fillRect(-10, headY + 4, 7, 2);
-        ctx.fillRect(4, headY + 4, 7, 2);
-      } else {
-        ctx.fillRect(-9, headY + 5, 6, 2);
-        ctx.fillRect(4, headY + 5, 6, 2);
-      }
+      if (isAttack) { ctx.fillRect(-10+lean, headY+4, 7, 2); ctx.fillRect(4+lean, headY+4, 7, 2); }
+      else { ctx.fillRect(-9+lean, headY+5, 6, 2); ctx.fillRect(4+lean, headY+5, 6, 2); }
     }
   } else {
-    // olhos da máscara
-    ctx.fillStyle = "#ef4444";
-    ctx.fillRect(-8, headY + 7, 5, 3);
-    ctx.fillRect(4, headY + 7, 5, 3);
+    ctx.fillStyle = "#ef4444"; ctx.fillRect(-8+lean, headY+7, 5, 3); ctx.fillRect(4+lean, headY+7, 5, 3);
   }
 
-  // =====================================================
-  // BRAÇOS + LUVAS
-  // =====================================================
+  // ========== BRAÇOS / ATAQUES ==========
   ctx.fillStyle = body;
 
-  if (state === "punch" || state === "heavyPunch" || state === "lowPunch") {
-    const reach = state === "heavyPunch" ? 56 : 46;
+  if (state === "punch" || state === "lowPunch") {
+    const reach = 46;
     const armY = isCrouch ? 17 : 7;
-    ctx.fillRect(12, armY + bob, reach, 13);
-    // luva / punho
-    ctx.fillStyle = acc;
-    ctx.fillRect(12 + reach - 13, armY - 4 + bob, 17, 20);
-    ctx.fillStyle = skin;
-    ctx.fillRect(12 + reach - 9, armY + 2 + bob, 8, 6);
-    // outro braço
+    ctx.fillRect(12+lean, armY + bob, reach, 13);
+    ctx.fillStyle = acc; ctx.fillRect(12+reach-13+lean, armY-4+bob, 17, 20);
+    ctx.fillStyle = skin; ctx.fillRect(12+reach-9+lean, armY+2+bob, 8, 6);
+    ctx.fillStyle = body; ctx.fillRect(-26+lean, 7+bob, 12, 25);
+    ctx.fillStyle = acc; ctx.fillRect(-28+lean, 26+bob, 14, 8);
+  } else if (state === "heavyPunch") {
+    // soco carregado com ambos os braços / ombro
+    const reach = 58;
+    ctx.fillRect(10+lean, 4+bob, reach, 15);
+    ctx.fillStyle = acc; ctx.fillRect(10+reach-14+lean, 0+bob, 20, 22);
+    ctx.fillStyle = skin; ctx.fillRect(10+reach-10+lean, 6+bob, 10, 8);
+    // outro braço apoiando
+    ctx.fillStyle = body; ctx.fillRect(-8+lean, 10+bob, 20, 14);
+  } else if (state === "uppercut") {
+    // uppercut — braço subindo na diagonal
+    ctx.save();
+    ctx.translate(8, 20);
+    ctx.rotate(-1.1);
     ctx.fillStyle = body;
-    ctx.fillRect(-26, 7 + bob, 12, 25);
+    ctx.fillRect(0, 0, 14, 48);
     ctx.fillStyle = acc;
-    ctx.fillRect(-28, 26 + bob, 14, 8);
-  } else if (state === "kick" || state === "heavyKick" || state === "sweep") {
-    ctx.fillRect(-26, 5 + bob, 12, 26);
-    ctx.fillRect(13, 3 + bob, 12, 22);
-    ctx.fillStyle = acc;
-    ctx.fillRect(-28, 26 + bob, 14, 8);
-    ctx.fillRect(12, 20 + bob, 14, 8);
+    ctx.fillRect(0, 40, 18, 16);
+    ctx.restore();
+    ctx.fillStyle = body; ctx.fillRect(-26+lean, 8+bob, 12, 24);
+  } else if (state === "kick" || state === "heavyKick" || state === "sweep" || state === "spinKick") {
+    ctx.fillRect(-26+lean, 5+bob, 12, 26);
+    ctx.fillRect(13+lean, 3+bob, 12, 22);
+    ctx.fillStyle = acc; ctx.fillRect(-28+lean, 26+bob, 14, 8); ctx.fillRect(12+lean, 20+bob, 14, 8);
+  } else if (state === "diveKick") {
+    // braços para trás
+    ctx.fillRect(-28+lean, 8+bob, 12, 18);
+    ctx.fillRect(14+lean, 10+bob, 12, 16);
+  } else if (state === "special") {
+    // pose de especial — braços abertos ou carregando energia
+    ctx.fillRect(-32+lean, 0+bob, 14, 28);
+    ctx.fillRect(18+lean, 0+bob, 14, 28);
+    // aura
+    ctx.strokeStyle = body;
+    ctx.lineWidth = 3;
+    ctx.globalAlpha = 0.5 + Math.sin(t*4)*0.3;
+    ctx.strokeRect(-36, headY-10, 72, 80);
+    ctx.globalAlpha = 1;
+  } else if (state === "slide") {
+    ctx.fillRect(-10+lean, 20+bob, 12, 20);
+    ctx.fillRect(8+lean, 22+bob, 12, 18);
   } else if (isBlock) {
-    ctx.fillRect(-12, 3 + bob, 13, 29);
-    ctx.fillRect(-1, 7 + bob, 13, 27);
-    ctx.fillStyle = acc;
-    ctx.fillRect(-14, 3 + bob, 8, 10);
-    ctx.fillRect(8, 7 + bob, 8, 10);
+    ctx.fillRect(-12+lean, 3+bob, 13, 29);
+    ctx.fillRect(-1+lean, 7+bob, 13, 27);
+    ctx.fillStyle = acc; ctx.fillRect(-14+lean, 3+bob, 8, 10); ctx.fillRect(8+lean, 7+bob, 8, 10);
     if (state === "perfectBlock") {
-      ctx.strokeStyle = "#00ffc8";
-      ctx.lineWidth = 3;
-      ctx.globalAlpha = 0.95;
-      ctx.strokeRect(-26, headY - 8, 52, 76);
-      ctx.globalAlpha = 0.2;
-      ctx.fillStyle = "#00ffc8";
-      ctx.fillRect(-26, headY - 8, 52, 76);
+      ctx.strokeStyle = "#00ffc8"; ctx.lineWidth = 3; ctx.globalAlpha = 0.95;
+      ctx.strokeRect(-26, headY-8, 52, 76);
+      ctx.globalAlpha = 0.2; ctx.fillStyle = "#00ffc8"; ctx.fillRect(-26, headY-8, 52, 76);
       ctx.globalAlpha = 1;
     }
   } else if (isCrouch) {
-    ctx.fillRect(-28, 16 + bob, 13, 18);
-    ctx.fillRect(15, 16 + bob, 13, 18);
-    ctx.fillStyle = acc;
-    ctx.fillRect(-29, 30 + bob, 14, 7);
-    ctx.fillRect(15, 30 + bob, 14, 7);
+    ctx.fillRect(-28+lean, 16+bob, 13, 18); ctx.fillRect(15+lean, 16+bob, 13, 18);
+    ctx.fillStyle = acc; ctx.fillRect(-29+lean, 30+bob, 14, 7); ctx.fillRect(15+lean, 30+bob, 14, 7);
   } else if (isDash) {
-    ctx.fillRect(-30, 9 + bob, 13, 22);
-    ctx.fillRect(15, 11 + bob, 13, 20);
+    ctx.fillRect(-30+lean, 9+bob, 13, 22); ctx.fillRect(15+lean, 11+bob, 13, 20);
   } else if (isJump) {
-    ctx.fillRect(-24, 1 + bob, 12, 20);
-    ctx.fillRect(12, 3 + bob, 12, 18);
+    ctx.fillRect(-24+lean, 1+bob, 12, 20); ctx.fillRect(12+lean, 3+bob, 12, 18);
   } else {
-    const swing = state === "walk" ? Math.sin(t * 2.5) * 8 : Math.sin(t) * 1.8;
+    const swing = state === "walk" ? Math.sin(t*2.5)*8 : Math.sin(t)*1.8;
     ctx.fillStyle = body;
-    ctx.fillRect(-27, 5 + swing + bob, 12, 26);
-    ctx.fillRect(15, 5 - swing + bob, 12, 26);
-    // luvas
+    ctx.fillRect(-27+lean, 5+swing+bob, 12, 26);
+    ctx.fillRect(15+lean, 5-swing+bob, 12, 26);
     ctx.fillStyle = acc;
-    ctx.fillRect(-29, 26 + swing + bob, 14, 8);
-    ctx.fillRect(15, 26 - swing + bob, 14, 8);
+    ctx.fillRect(-29+lean, 26+swing+bob, 14, 8);
+    ctx.fillRect(15+lean, 26-swing+bob, 14, 8);
   }
 
-  // =====================================================
-  // ACESSÓRIOS ÚNICOS POR PERSONAGEM
-  // =====================================================
+  // acessórios
   if (style === "sword" && !isAttack) {
-    // bainha da espada nas costas
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(-6, bodyY - 4, 5, 28);
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillRect(-7, bodyY - 6, 7, 5);
+    ctx.fillStyle = "#64748b"; ctx.fillRect(-6+lean, bodyY-4, 5, 28);
+    ctx.fillStyle = "#fbbf24"; ctx.fillRect(-7+lean, bodyY-6, 7, 5);
   }
-
   if (style === "hunter") {
-    // capa curta
-    ctx.fillStyle = "#7c2d12";
-    ctx.globalAlpha = 0.85;
-    ctx.fillRect(-20, bodyY - 2, 10, 30);
-    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#7c2d12"; ctx.globalAlpha = 0.85; ctx.fillRect(-20+lean, bodyY-2, 10, 30); ctx.globalAlpha = 1;
   }
-
   if (style === "cosmic") {
-    // partículas orbitando
     ctx.fillStyle = "#67e8f9";
-    const ox = Math.cos(t * 1.5) * 22;
-    const oy = Math.sin(t * 1.5) * 12;
+    const ox = Math.cos(t*1.5)*22, oy = Math.sin(t*1.5)*12;
     ctx.globalAlpha = 0.7;
-    ctx.fillRect(ox - 2, bodyY + 10 + oy, 4, 4);
-    ctx.fillRect(-ox - 2, bodyY + 10 - oy, 3, 3);
+    ctx.fillRect(ox-2, bodyY+10+oy, 4, 4); ctx.fillRect(-ox-2, bodyY+10-oy, 3, 3);
     ctx.globalAlpha = 1;
   }
 
-  // ===== TRAIL DO DASH =====
+  // efeitos de ataque
+  if (state === "special") {
+    ctx.fillStyle = body;
+    for (let i = 0; i < 6; i++) {
+      const a = t * 3 + i * 1.05;
+      ctx.globalAlpha = 0.4;
+      ctx.fillRect(Math.cos(a)*30 - 3, bodyY + 15 + Math.sin(a)*20, 6, 6);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   if (isDash) {
     for (let i = 1; i <= 4; i++) {
       ctx.globalAlpha = 0.2 / i;
       ctx.fillStyle = body;
-      ctx.fillRect(-18 - i * 16, 12, 14, 42);
+      ctx.fillRect(-18 - i*16, 12, 14, 42);
     }
     ctx.globalAlpha = 1;
   }
