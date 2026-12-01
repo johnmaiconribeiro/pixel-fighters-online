@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pixel Fighters Online</title>
+  <title>Pixel Fighters 3D</title>
   <link rel="stylesheet" href="css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <div id="app">
     <div id="menu" class="screen active">
       <div class="logo">
         <h1>PIXEL<br>FIGHTERS</h1>
-        <span class="online-tag">ONLINE</span>
+        <span class="online-tag">3D</span>
       </div>
       <div class="menu-box">
         <input type="text" id="playerName" placeholder="Seu nome" maxlength="12" value="Fighter">
@@ -26,7 +27,7 @@
           <button id="btnJoin">ENTRAR</button>
         </div>
       </div>
-      <p class="hint">SF/Tekken style · WASD + HJKL · Especiais · Super Meter · Juggles</p>
+      <p class="hint">3D Arena · WASD + HJKL · H+J Fireball · W+J DP · J+L Super</p>
     </div>
 
     <div id="lobby" class="screen">
@@ -46,7 +47,7 @@
     </div>
 
     <div id="fight" class="screen">
-      <canvas id="gameCanvas" width="800" height="450"></canvas>
+      <div id="game3d"></div>
       <div id="hud">
         <div class="hp-container left">
           <div class="hp-name" id="name1">P1</div>
