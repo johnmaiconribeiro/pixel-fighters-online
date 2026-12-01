@@ -1,0 +1,305 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0a0a12;
+  color: #eee;
+  font-family: 'Press Start 2P', monospace;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#app {
+  width: 800px;
+  height: 500px;
+  position: relative;
+  background: #111;
+  border: 4px solid #333;
+  box-shadow: 0 0 40px rgba(0, 255, 200, 0.15);
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ===== MENU ===== */
+.title {
+  font-size: 36px;
+  color: #00ffc8;
+  text-shadow: 0 0 20px #00ffc8, 4px 4px 0 #003322;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: #ff4466;
+  margin-bottom: 40px;
+  letter-spacing: 8px;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 280px;
+}
+
+input {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 12px;
+  background: #1a1a2e;
+  border: 3px solid #00ffc8;
+  color: #fff;
+  text-align: center;
+  outline: none;
+}
+
+input:focus {
+  border-color: #ff4466;
+  box-shadow: 0 0 10px #ff4466;
+}
+
+button {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 14px;
+  background: #00ffc8;
+  color: #000;
+  border: none;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+button:hover {
+  background: #fff;
+  transform: scale(1.05);
+}
+
+button:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.join-row {
+  display: flex;
+  gap: 8px;
+}
+
+.join-row input {
+  flex: 1;
+}
+
+.hint {
+  margin-top: 30px;
+  font-size: 8px;
+  color: #666;
+}
+
+/* ===== LOBBY ===== */
+#lobby h2 {
+  font-size: 16px;
+  margin-bottom: 20px;
+  color: #00ffc8;
+}
+
+.players-info {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 24px;
+}
+
+.player-slot {
+  width: 180px;
+  padding: 12px;
+  background: #1a1a2e;
+  border: 2px solid #333;
+  text-align: center;
+  font-size: 10px;
+}
+
+.player-slot.ready {
+  border-color: #00ffc8;
+  box-shadow: 0 0 10px #00ffc8;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 16px 0 24px;
+  max-width: 700px;
+}
+
+.char-card {
+  width: 120px;
+  height: 140px;
+  background: #1a1a2e;
+  border: 3px solid #333;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.char-card:hover {
+  border-color: #00ffc8;
+  transform: translateY(-4px);
+}
+
+.char-card.selected {
+  border-color: #ff4466;
+  box-shadow: 0 0 15px #ff4466;
+}
+
+.char-preview {
+  width: 48px;
+  height: 64px;
+  margin-bottom: 8px;
+  image-rendering: pixelated;
+}
+
+.char-name {
+  font-size: 8px;
+  color: #fff;
+}
+
+.char-stats {
+  font-size: 6px;
+  color: #888;
+  margin-top: 4px;
+}
+
+#btnReady {
+  width: 200px;
+  margin-top: 10px;
+}
+
+#lobbyStatus {
+  margin-top: 12px;
+  font-size: 8px;
+  color: #aaa;
+}
+
+/* ===== FIGHT ===== */
+#fight {
+  padding: 0;
+  position: relative;
+}
+
+#gameCanvas {
+  display: block;
+  background: #1a1a2e;
+  image-rendering: pixelated;
+}
+
+#hud {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.hp-bar {
+  width: 280px;
+  height: 22px;
+  background: #222;
+  border: 3px solid #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff2244, #ff6688);
+  transition: width 0.15s;
+  width: 100%;
+}
+
+.hp-bar.right .hp-fill {
+  float: right;
+}
+
+.hp-name {
+  position: absolute;
+  top: -18px;
+  font-size: 8px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.hp-bar.left .hp-name { left: 0; }
+.hp-bar.right .hp-name { right: 0; }
+
+.timer {
+  font-size: 24px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+  min-width: 50px;
+  text-align: center;
+}
+
+#message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  color: #fff;
+  text-shadow: 3px 3px 0 #000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+#message.show {
+  opacity: 1;
+}
+
+#roundInfo {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #aaa;
+}
+
+/* ===== RESULT ===== */
+#result h2 {
+  font-size: 32px;
+  margin-bottom: 40px;
+  color: #00ffc8;
+}
+
+#result button {
+  margin: 8px;
+  width: 180px;
+}

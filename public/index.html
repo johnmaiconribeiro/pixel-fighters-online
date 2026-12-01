@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Fighters Online</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Tela Inicial -->
+    <div id="menu" class="screen active">
+      <h1 class="title">PIXEL FIGHTERS</h1>
+      <p class="subtitle">ONLINE</p>
+      <div class="menu-buttons">
+        <input type="text" id="playerName" placeholder="Seu nome" maxlength="12" value="Fighter">
+        <button id="btnCreate">CRIAR SALA</button>
+        <div class="join-row">
+          <input type="text" id="roomCode" placeholder="CÓDIGO" maxlength="6">
+          <button id="btnJoin">ENTRAR</button>
+        </div>
+      </div>
+      <p class="hint">Controles: WASD + H J K L</p>
+    </div>
+
+    <!-- Lobby / Seleção de Personagem -->
+    <div id="lobby" class="screen">
+      <h2>SALA: <span id="currentCode"></span></h2>
+      <div class="players-info">
+        <div id="player1Info" class="player-slot">Aguardando...</div>
+        <div id="player2Info" class="player-slot">Aguardando...</div>
+      </div>
+
+      <h3>Escolha seu personagem</h3>
+      <div id="characterGrid" class="char-grid"></div>
+
+      <button id="btnReady" disabled>PRONTO!</button>
+      <p id="lobbyStatus">Selecione um personagem</p>
+    </div>
+
+    <!-- Tela de Luta -->
+    <div id="fight" class="screen">
+      <canvas id="gameCanvas" width="800" height="450"></canvas>
+      <div id="hud">
+        <div class="hp-bar left">
+          <div class="hp-fill" id="hp1"></div>
+          <span class="hp-name" id="name1">P1</span>
+        </div>
+        <div class="timer" id="timer">99</div>
+        <div class="hp-bar right">
+          <div class="hp-fill" id="hp2"></div>
+          <span class="hp-name" id="name2">P2</span>
+        </div>
+      </div>
+      <div id="roundInfo"></div>
+      <div id="message"></div>
+    </div>
+
+    <!-- Tela de Resultado -->
+    <div id="result" class="screen">
+      <h2 id="resultText">VITÓRIA!</h2>
+      <button id="btnRematch">REVANCHE</button>
+      <button id="btnMenu">MENU</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
