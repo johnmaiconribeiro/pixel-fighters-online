@@ -10,83 +10,63 @@
 </head>
 <body>
   <div id="app">
-    <!-- MENU -->
     <div id="menu" class="screen active">
       <div class="logo">
         <h1>PIXEL<br>FIGHTERS</h1>
         <span class="online-tag">ONLINE</span>
       </div>
-
       <div class="menu-box">
         <input type="text" id="playerName" placeholder="Seu nome" maxlength="12" value="Fighter">
-        
         <button id="btnLocal" class="btn-main">1 JOGADOR (vs CPU)</button>
         <button id="btnLocal2P" class="btn-main">2 JOGADORES (mesmo PC)</button>
-        
         <div class="divider">ou online</div>
-        
         <button id="btnCreate" class="btn-online">CRIAR SALA ONLINE</button>
         <div class="join-row">
           <input type="text" id="roomCode" placeholder="CÓDIGO DA SALA" maxlength="6">
           <button id="btnJoin">ENTRAR</button>
         </div>
       </div>
-
-      <p class="hint">WASD + H J K L &nbsp;|&nbsp; S = agachar &nbsp;|&nbsp; Andar p/ trás = Perfect Block</p>
+      <p class="hint">SF/Tekken style · WASD + HJKL · Especiais · Super Meter · Juggles</p>
     </div>
 
-    <!-- LOBBY / SELECT -->
     <div id="lobby" class="screen">
       <div class="lobby-header">
         <h2>SALA: <span id="currentCode">------</span></h2>
-        <p id="lobbyMode">Modo Online</p>
+        <p id="lobbyMode">Modo</p>
       </div>
-
       <div class="players-info">
         <div id="player1Info" class="player-slot">Você</div>
         <div class="vs">VS</div>
         <div id="player2Info" class="player-slot">Aguardando...</div>
       </div>
-
       <h3>Escolha seu lutador</h3>
       <div id="characterGrid" class="char-grid"></div>
-
       <button id="btnReady" class="btn-ready" disabled>PRONTO!</button>
       <p id="lobbyStatus">Selecione um personagem</p>
     </div>
 
-    <!-- FIGHT -->
     <div id="fight" class="screen">
       <canvas id="gameCanvas" width="800" height="450"></canvas>
-      
       <div id="hud">
         <div class="hp-container left">
           <div class="hp-name" id="name1">P1</div>
-          <div class="hp-bar">
-            <div class="hp-fill" id="hp1"></div>
-            <div class="hp-damage" id="hp1dmg"></div>
-          </div>
+          <div class="hp-bar"><div class="hp-fill" id="hp1"></div><div class="hp-damage" id="hp1dmg"></div></div>
+          <div class="meter-bar"><div class="meter-fill" id="meter1"></div></div>
         </div>
-        
         <div class="center-hud">
           <div class="timer" id="timer">99</div>
           <div class="round-score" id="roundScore">0 - 0</div>
         </div>
-        
         <div class="hp-container right">
           <div class="hp-name" id="name2">P2</div>
-          <div class="hp-bar">
-            <div class="hp-fill" id="hp2"></div>
-            <div class="hp-damage" id="hp2dmg"></div>
-          </div>
+          <div class="hp-bar"><div class="hp-fill" id="hp2"></div><div class="hp-damage" id="hp2dmg"></div></div>
+          <div class="meter-bar"><div class="meter-fill" id="meter2"></div></div>
         </div>
       </div>
-
       <div id="message"></div>
       <div id="comboText"></div>
     </div>
 
-    <!-- RESULT -->
     <div id="result" class="screen">
       <h2 id="resultText">VITÓRIA!</h2>
       <p id="resultSub"></p>
@@ -96,7 +76,6 @@
       </div>
     </div>
   </div>
-
   <script src="js/characters.js"></script>
   <script src="js/game.js"></script>
 </body>
